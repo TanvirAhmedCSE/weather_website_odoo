@@ -1,5 +1,8 @@
 # Website Weather for Odoo 19
 
+[![Odoo](https://img.shields.io/badge/Odoo-19.0-875A7B)](https://www.odoo.com)
+[![License: LGPL-3](https://img.shields.io/badge/License-LGPL--3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
+
 A responsive, full-screen **weather website module for Odoo 19 (Community)** powered by [WeatherAPI.com](https://www.weatherapi.com/). It shows current conditions, an hourly strip, a 7-day forecast and city search — all on a photo background that changes with the real weather and time of day.
 
 [**[See Screenshots]**](#screenshots)
