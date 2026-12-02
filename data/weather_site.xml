@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on install AND on every upgrade; creates the website only if missing -->
+    <function model="website" name="_weather_ensure_site"/>
+</odoo>

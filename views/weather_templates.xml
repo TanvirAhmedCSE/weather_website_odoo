@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="weather_page" name="Weather Page">
+        <t t-call="website.layout">
+            <t t-set="pageName" t-value="'weather'"/>
+            <!-- Standalone site: hide the Odoo website header, menu and footer -->
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="additional_title">Weather</t>
+            <t t-set="head">
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link rel="preconnect" href="https://images.pexels.com" crossorigin="anonymous"/>
+                <link rel="stylesheet"
+                      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap"/>
+            </t>
+            <div id="wrap" class="wx-wrap">
+                <div id="weather-app" class="wx theme-default" t-att-data-default-query="default_query">
+                    <!-- two stacked photo layers (cross-fade) + readability scrim + rain/snow canvas -->
+                    <div class="wx-bg" aria-hidden="true"/>
+                    <div class="wx-bg" aria-hidden="true"/>
+                    <div class="wx-scrim" aria-hidden="true"/>
+                    <canvas class="wx-fx" aria-hidden="true"/>
+
+                    <div class="wx-container">
+                        <div id="wx-main" class="wx-main" aria-live="polite"/>
+                        <div class="wx-credit">
+                            Weather data by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI.com</a>
+                            · Photos from <a href="https://www.pexels.com/" target="_blank" rel="noopener">Pexels</a>
+                        </div>
+                    </div>
+
+                    <div class="wx-search" hidden="hidden" role="dialog" aria-modal="true" aria-label="Search location">
+                        <div class="wx-search-panel">
+                            <div class="wx-search-head">
+                                <button type="button" class="wx-circle" data-action="close-search" aria-label="Close">
+                                    <i class="fa fa-chevron-left"/>
+                                </button>
+                                <span class="wx-search-title">Change location</span>
+                            </div>
+                            <div class="wx-search-field">
+                                <i class="fa fa-search"/>
+                                <input type="text" class="wx-search-input" autocomplete="off"
+                                       placeholder="City, region, zip code, coordinates..."/>
+                            </div>
+                            <div class="wx-search-body"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

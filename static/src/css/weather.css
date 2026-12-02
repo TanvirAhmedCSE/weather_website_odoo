@@ -1,0 +1,224 @@
+/* ===== Weather page: full-screen photo scene =====
+   Top-left: condition, city, temperature.  Top-right: key stats.
+   Bottom: day switcher + hourly strip.  Mobile-first stacking below 900px. */
+
+.wx-wrap { padding: 0; }
+#wrapwrap > main { padding: 0; }
+
+.wx {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: #fff;
+    font-family: 'Poppins', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #1c2b3a;                       /* shown only if no photo can load */
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Gradient fallbacks per weather type (visible while a photo loads, or if it fails) */
+.wx.theme-sunny        { background: linear-gradient(180deg, #1e88e5 0%, #64b5f6 100%); }
+.wx.theme-sunny-night  { background: linear-gradient(180deg, #0b1026 0%, #1b2a5c 100%); }
+.wx.theme-cloudy       { background: linear-gradient(180deg, #4a7fb5 0%, #8fb0d0 100%); }
+.wx.theme-cloudy-night { background: linear-gradient(180deg, #121a30 0%, #2b3550 100%); }
+.wx.theme-overcast     { background: linear-gradient(180deg, #5f6b78 0%, #8d98a4 100%); }
+.wx.theme-rainy        { background: linear-gradient(180deg, #2c3e50 0%, #4b6178 100%); }
+.wx.theme-thunder      { background: linear-gradient(180deg, #1a1a2e 0%, #3a3a5c 100%); }
+.wx.theme-snowy        { background: linear-gradient(180deg, #5d7c99 0%, #b7cde0 100%); }
+.wx.theme-foggy        { background: linear-gradient(180deg, #7d8b95 0%, #aebcc4 100%); }
+.wx.theme-hazy         { background: linear-gradient(180deg, #a08a63 0%, #cdb98f 100%); }
+.wx.theme-dusty        { background: linear-gradient(180deg, #a1703f 0%, #d1a572 100%); }
+
+/* Time-of-day fallbacks (win over the theme gradient above; only set for sunny/cloudy) */
+.wx.period-early-morning { background: linear-gradient(180deg, #6b7a96 0%, #ebbfa0 100%); }
+.wx.period-morning       { background: linear-gradient(180deg, #4a90d9 0%, #f6d58e 100%); }
+.wx.period-noon          { background: linear-gradient(180deg, #1976d2 0%, #6bb7f5 100%); }
+.wx.period-afternoon     { background: linear-gradient(180deg, #4f8fd0 0%, #f0c27b 100%); }
+.wx.period-evening       { background: linear-gradient(180deg, #4a3a6b 0%, #ee7a4f 100%); }
+.wx.period-night         { background: linear-gradient(180deg, #0d0d1a 0%, #2a2540 100%); }
+
+/* ---- Background layers ---- */
+.wx-bg {
+    position: absolute; inset: 0; z-index: -3;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    opacity: 0; transition: opacity 1.2s ease;
+}
+.wx-bg.is-on { opacity: 1; }
+.wx.is-night .wx-bg { filter: brightness(.65) saturate(.85); }   /* keeps night feel even on a bright fallback photo */
+.wx-scrim {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(8, 12, 20, .42) 0%, rgba(8, 12, 20, .06) 45%, rgba(8, 12, 20, .22) 100%),
+        linear-gradient(180deg, rgba(8, 12, 20, .22) 0%, rgba(8, 12, 20, 0) 32%, rgba(8, 12, 20, .68) 100%);
+}
+.wx-fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.wx.wx-flash::after {
+    content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .35);
+    z-index: 0; pointer-events: none;
+}
+body.wx-no-scroll { overflow: hidden; }
+
+/* ---- Frame ---- */
+.wx-container {
+    position: relative; z-index: 1;
+    max-width: 1440px; margin: 0 auto;
+    min-height: 100vh; min-height: 100dvh;
+    padding: 44px 56px 22px;
+    display: flex; flex-direction: column;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .28);
+}
+.wx-main { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
+.wx-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; }
+
+/* ---- Hero (top-left) ---- */
+.wx-hero { display: flex; flex-direction: column; align-items: flex-start; }
+.wx-hero-ico {
+    width: 72px; height: 72px; object-fit: contain;
+    filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, .25));
+}
+.wx-cond { margin: 12px 0 0; font-size: clamp(2.2rem, 4.2vw, 3.25rem); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
+.wx-city { margin-top: 4px; font-size: 1.05rem; font-weight: 400; opacity: .8; }
+.wx-temp { margin-top: 20px; font-size: clamp(2.6rem, 5vw, 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.wx-temp small { font-size: .5em; font-weight: 500; margin-left: .15em; letter-spacing: 0; }
+.wx-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; }
+.wx-link {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 0;
+    background: none; border: 0; color: #fff; font: inherit; font-size: .8rem; font-weight: 500;
+    cursor: pointer; opacity: .9; text-shadow: inherit;
+}
+.wx-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- Stats (top-right) ---- */
+.wx-stats { display: flex; flex-direction: column; gap: 30px; min-width: 250px; margin-top: 6px; }
+.wx-stat { display: flex; align-items: center; gap: 14px; }
+.wx-stat svg {
+    width: 34px; height: 34px; flex: none; fill: none; stroke: #fff; stroke-width: 1.4;
+    stroke-linecap: round; stroke-linejoin: round; opacity: .92;
+}
+.wx-stat-label { display: block; font-size: .85rem; font-weight: 400; opacity: .85; }
+.wx-stat-value { display: block; font-size: 1.55rem; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
+.wx-stat-value small { font-size: .55em; font-weight: 500; margin-left: .2em; opacity: .85; }
+
+/* ---- Forecast (bottom) ---- */
+.wx-daybar { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.wx-dayname { display: flex; flex-direction: column; line-height: 1.25; min-width: 150px; }
+.wx-dayname strong { font-size: 1.15rem; font-weight: 500; }
+.wx-dayname span { font-size: .75rem; opacity: .75; }
+
+.wx-circle {
+    width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .16); color: #fff; font-size: .8rem;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: background .2s, opacity .2s;
+}
+.wx-circle:hover { background: rgba(255, 255, 255, .3); }
+.wx-circle:disabled { opacity: .3; cursor: default; background: rgba(255, 255, 255, .16); }
+
+.wx-hourly { display: flex; align-items: stretch; gap: 24px; }
+.wx-sel {
+    flex: 0 0 200px; min-height: 150px; padding: 18px 20px; border-radius: 10px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    background: rgba(16, 24, 36, .38); border: 1px solid rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.wx-sel-t { font-size: .85rem; font-weight: 500; opacity: .85; }
+.wx-sel-v { font-size: 2.4rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.wx-sel-v small { font-size: .5em; font-weight: 600; margin-left: .15em; }
+.wx-sel-f { font-size: .85rem; font-weight: 400; }
+.wx-sel-c { display: flex; align-items: center; gap: 8px; font-size: .75rem; opacity: .8; }
+.wx-sel-c img { width: 22px; height: 22px; filter: brightness(0) invert(1); }
+
+.wx-hours-wrap { flex: 1; min-width: 0; display: flex; align-items: center; }
+.wx-hours { position: relative; display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.wx-hours::-webkit-scrollbar { display: none; }
+.wx-hr {
+    flex: 0 0 112px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 6px 10px 8px; background: none; border: 0; color: #fff; text-align: left; font: inherit;
+    text-shadow: inherit; cursor: pointer; opacity: .8; transition: opacity .2s;
+}
+.wx-hr:hover, .wx-hr.is-sel { opacity: 1; }
+.wx-hr-t { font-size: .8rem; font-weight: 500; }
+.wx-hr-t::after { content: ""; display: block; width: 18px; height: 2px; margin-top: 6px; border-radius: 2px; background: transparent; }
+.wx-hr.is-sel .wx-hr-t::after { background: #fff; }
+.wx-hr-v { font-size: 1.65rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.wx-hr-v small { font-size: .6em; font-weight: 600; margin-left: .1em; }
+.wx-hr-r { min-height: 1.1em; font-size: .72rem; opacity: .8; }
+.wx-arrows { display: flex; align-items: center; gap: 10px; }
+
+.wx-credit { margin-top: 18px; font-size: .7rem; opacity: .55; }
+.wx-credit a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---- Loading / error ---- */
+.wx-center { flex: 1; min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.wx-center.small { flex: none; min-height: 0; padding: 18px; }
+.wx-error i { font-size: 3rem; opacity: .5; }
+.wx-error p { margin: 0; font-size: 1.05rem; }
+.wx-error small { max-width: 340px; opacity: .65; }
+.wx-btn { margin-top: 6px; padding: 8px 22px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.wx-btn:hover { background: rgba(255, 255, 255, .26); }
+.wx-spinner { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: wx-spin .8s linear infinite; }
+.wx-spinner.sm { width: 18px; height: 18px; }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+
+/* ---- Search overlay ---- */
+.wx-search { position: fixed; inset: 0; z-index: 1080; background: rgba(8, 16, 26, .93); overflow-y: auto; text-shadow: none; }
+.wx-search[hidden] { display: none; }
+.wx-search-panel { max-width: 620px; min-height: 100%; margin: 0 auto; padding: 0 16px 24px; }
+.wx-search-head { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.wx-search-title { font-size: 1.05rem; font-weight: 500; }
+.wx-search-field { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 0 14px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); border-radius: 14px; }
+.wx-search-field i { opacity: .5; }
+.wx-search-input { flex: 1; min-width: 0; padding: 14px 0; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; font-size: .95rem; }
+.wx-search-input::placeholder { color: rgba(255, 255, 255, .38); }
+.wx-suggestions { list-style: none; margin: 12px 0 0; padding: 0; overflow: hidden; background: rgba(255, 255, 255, .07); border-radius: 14px; }
+.wx-suggestions li { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; font-size: .9rem; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.wx-suggestions li:last-child { border-bottom: 0; }
+.wx-suggestions li:hover { background: rgba(255, 255, 255, .08); }
+.wx-suggestions li > i { opacity: .4; }
+.wx-suggestions .dim { opacity: .5; }
+.wx-suggestions b { font-weight: 600; }
+.wx-empty { padding: 60px 0; text-align: center; opacity: .35; }
+.wx-empty i { font-size: 2.5rem; }
+.wx-hist-title { padding: 20px 4px 8px; font-size: .75rem; opacity: .5; }
+.wx-hist { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; padding: 13px 14px; cursor: pointer; font-size: .9rem; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); border-radius: 12px; }
+.wx-hist:hover { background: rgba(255, 255, 255, .09); }
+.wx-hist > i { opacity: .35; }
+.wx-hist span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx-hist-del { padding: 4px 6px; background: transparent; border: 0; color: #fff; opacity: .4; cursor: pointer; }
+.wx-hist-del:hover { opacity: .9; }
+@media (min-width: 768px) {
+    .wx-search { display: flex; align-items: flex-start; justify-content: center; padding-top: 6vh; }
+    .wx-search[hidden] { display: none; }
+    .wx-search-panel { min-height: 0; width: 100%; padding-bottom: 20px; background: rgba(20, 36, 52, .96); border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+}
+
+/* ---- Focus + motion ---- */
+.wx button:focus-visible, .wx a:focus-visible, .wx-search-input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+    .wx-bg { transition: none; }
+    .wx-spinner { animation: none; }
+}
+
+/* ---- Tablet / phone ---- */
+@media (max-width: 900px) {
+    .wx-container { padding: 28px 20px 18px; }
+    .wx-main { gap: 28px; }
+    .wx-top { flex-direction: column; gap: 26px; }
+    .wx-hero-ico { width: 60px; height: 60px; }
+    .wx-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; width: 100%; min-width: 0; margin-top: 0; }
+    .wx-stat { gap: 10px; }
+    .wx-stat svg { width: 28px; height: 28px; }
+    .wx-stat-value { font-size: 1.2rem; }
+    .wx-hourly { flex-direction: column; gap: 14px; }
+    .wx-sel { flex: none; min-height: 0; width: 100%; }
+    .wx-hr { flex-basis: 88px; }
+    .wx-arrows { display: none; }
+}
+
+/* ---- Standalone site: hide Odoo header/footer ---- */
+body:has(#weather-app) header#top,
+body:has(#weather-app) footer#bottom,
+body:has(#weather-app) .o_header_standard { display: none !important; }
+body:has(#weather-app) #wrapwrap > main { padding: 0 !important; margin: 0 !important; }
