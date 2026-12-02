@@ -36,7 +36,7 @@ class Website(models.Model):
             domain = False
 
         return self.sudo().create({
-            'name': 'Weather',
+            'name': 'Weather Website',
             'domain': domain,
             'is_weather_site': True,
         })
