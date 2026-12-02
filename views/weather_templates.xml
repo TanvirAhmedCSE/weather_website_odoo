@@ -50,4 +50,15 @@
             </div>
         </t>
     </template>
+
+    <!-- On the standalone Weather website, hide header/menu/footer on EVERY page
+         (404, 403, any wrong route), not only on the weather page itself. -->
+    <template id="layout_weather_site" inherit_id="website.layout" name="Weather site: no header/footer">
+        <xpath expr="//div[@id='wrapwrap']" position="before">
+            <t t-if="website and website.is_weather_site">
+                <t t-set="no_header" t-value="True"/>
+                <t t-set="no_footer" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
 </odoo>
